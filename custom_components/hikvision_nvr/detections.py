@@ -86,12 +86,14 @@ def _mark(hass, coordinator, supported: bool) -> None:
     marks = hass.data.setdefault(UNSUPPORTED_KEY, {})
     if supported:
         marks.pop(coordinator.device_id, None)
-    elif coordinator.device_id not in marks:
-        _LOGGER.info(
-            "%s has no person / vehicle search (no AcuSense, or older firmware): "
-            "the timeline shows recordings without detection markers",
-            coordinator.device_id,
-        )
+    elif not _unsupported(hass, coordinator):
+        if coordinator.device_id not in marks:
+            _LOGGER.info(
+                "%s has no person / vehicle search (no AcuSense, or older firmware): "
+                "the timeline shows recordings without detection markers",
+                coordinator.device_id,
+            )
+        # Refused again after the wait: start a new wait.
         marks[coordinator.device_id] = time.time()
 
 
@@ -151,7 +153,7 @@ async def _search(coordinator, channel_id: int, start, end):
         except HikvisionError as err:
             # The recorder refused the request itself (not a timeout or a
             # dropped connection, which are worth trying again).
-            if type(err) is HikvisionError and re.search(r"HTTP (400|404|405|501)", str(err)):
+            if type(err) is HikvisionError and re.search(r"HTTP (400|404|405|501)\b", str(err)):
                 raise DetectionsUnsupported(str(err)) from err
             raise
         except (ValueError, AttributeError) as err:

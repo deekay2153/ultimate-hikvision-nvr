@@ -5,6 +5,19 @@ features, the patch version for fixes. `manifest.json` carries the version HACS
 installs, and the frontend cache-busts on it — so an upgrade always ships a
 matching card.
 
+## 1.2.2
+
+- **Fixed:** recorders without the person / vehicle search (no AcuSense, or
+  older firmware) logged `eventRecordSearch ... returned HTTP 404` on every
+  page load (#2). The integration now notices that the search isn't there,
+  shows the timeline without detection markers, and only asks again every six
+  hours.
+
+## 1.2.1
+
+- **Fixed:** setup failed on newer Home Assistant (Python 3.14) when the
+  recorder time zone option was left blank (#1).
+
 ## 1.2.0
 
 - **Replays have sound.** Cameras that record G.711, AAC or PCM audio now play
